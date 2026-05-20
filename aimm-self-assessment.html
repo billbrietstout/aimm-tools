@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<!--
+  AIMM Self-Assessment Tool
+  Artifact Integrity Maturity Model — Organisational Self-Assessment
+
+  Copyright 2025 CoSAI / OASIS Open
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+  No build step · No backend · No trackers · All answers stay in your browser.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIMM Self-Assessment — Artifact Integrity Maturity Model</title>
+  <style>
+    /* ── Reset & base ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ── Custom properties ────────────────────────────────── */
+    :root {
+      --orange:        #f97316;
+      --orange-dark:   #ea6c0a;
+      --orange-light:  #fff7ed;
+      --orange-border: #fed7aa;
+      --amber:         #f59e0b;
+      --amber-light:   #fffbeb;
+      --green:         #10b981;
+      --green-light:   #f0fdf4;
+      --blue:          #2563eb;
+      --blue-light:    #eff6ff;
+      --slate:         #475569;
+      --text:          #111827;
+      --text2:         #6b7280;
+      --border:        #e5e7eb;
+      --bg:            #ffffff;
+      --bg2:           #f9fafb;
+      --radius:        10px;
+      --shadow:        0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    /* ── Layout ───────────────────────────────────────────── */
+    .app { max-width: 740px; margin: 0 auto; padding: 0 16px 48px; }
+
+    /* ── Header ───────────────────────────────────────────── */
+    .header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .header-inner { max-width: 740px; margin: 0 auto; padding: 0 16px; }
+    .header-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .brand-pill {
+      background: var(--orange);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .brand-title { font-size: 14px; font-weight: 600; }
+    .brand-sub   { font-size: 12px; color: var(--text2); margin-left: auto; }
+
+    /* ── Step tabs ────────────────────────────────────────── */
+    .steps { display: flex; margin-bottom: -1px; }
+    .step-tab {
+      flex: 1;
+      text-align: center;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text2);
+      border-bottom: 2px solid transparent;
+      cursor: default;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-tab.active  { color: var(--orange); border-bottom-color: var(--orange); font-weight: 700; }
+    .step-tab.done    { color: var(--green); }
+    .step-tab.done::before { content: '✓ '; }
+
+    /* ── Screen ───────────────────────────────────────────── */
+    .screen { padding-top: 28px; }
+
+    /* ── Restore banner ───────────────────────────────────── */
+    .restore-banner {
+      background: var(--blue-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #1e3a8a;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .restore-btns { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+      font-weight: 600;
+    }
+    .btn-sm-primary { background: var(--blue); color: #fff; }
+    .btn-sm-ghost   { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+
+    /* ── Section headings ─────────────────────────────────── */
+    .screen-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; line-height: 1.25; }
+    .screen-desc  { font-size: 14px; color: var(--text2); margin-bottom: 26px; line-height: 1.65; max-width: 640px; }
+
+    /* ── Context form ─────────────────────────────────────── */
+    .form-field  { margin-bottom: 24px; }
+    .form-label  { font-size: 15px; font-weight: 600; margin-bottom: 10px; display: block; }
+    .form-hint   { font-size: 12.5px; color: var(--text2); margin-bottom: 10px; }
+    .radio-group,
+    .check-group { display: flex; flex-direction: column; gap: 8px; }
+
+    .radio-option,
+    .check-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--bg2);
+      transition: border-color 0.12s, background 0.12s;
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+    .radio-option:hover,
+    .check-option:hover  { border-color: var(--orange); background: var(--orange-light); }
+    .radio-option.sel,
+    .check-option.sel    { border-color: var(--orange); background: var(--orange-light); }
+    .radio-option input,
+    .check-option input  { accent-color: var(--orange); flex-shrink: 0; margin-top: 2px; }
+    .opt-desc { font-size: 11.5px; color: var(--text2); display: block; margin-top: 2px; }
+
+    /* ── Validation error ─────────────────────────────────── */
+    .val-error {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #dc2626;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .val-error.show { display: block; }
+
+    /* ── Question card ────────────────────────────────────── */
+    .q-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .q-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .q-num {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .q-badge-4pt {
+      font-size: 10px;
+      font-weight: 700;
+      background: #fef9c3;
+      color: #78350f;
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+    .q-text {
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .q-options { display: flex; flex-direction: column; gap: 8px; }
+    .q-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--bg2);
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .q-opt:hover { border-color: var(--orange); background: var(--orange-light); }
+    .q-opt.sel   { border-color: var(--orange); background: var(--orange-light); }
+    .q-opt input { accent-color: var(--orange); flex-shrink: 0; margin-top: 3px; }
+    .q-opt-label { font-size: 13.5px; line-height: 1.4; }
+
+    /* ── Group label (Both role, L2 split) ────────────────── */
+    .q-group-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text2);
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      margin: 20px 0 12px;
+      display: inline-block;
+    }
+
+    /* ── Glossary terms ───────────────────────────────────── */
+    .gt {
+      border-bottom: 1.5px dotted var(--orange);
+      cursor: pointer;
+      color: inherit;
+      transition: color 0.1s;
+    }
+    .gt:hover { color: var(--orange); }
+
+    /* ── Tooltip ──────────────────────────────────────────── */
+    #tt {
+      position: fixed;
+      z-index: 1000;
+      max-width: 310px;
+      background: #1f2937;
+      color: #f9fafb;
+      border-radius: 8px;
+      padding: 13px 15px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      display: none;
+      pointer-events: none;
+    }
+    .tt-term  { font-weight: 700; color: #fbbf24; margin-bottom: 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .tt-def   { margin-bottom: 0; }
+    .tt-divider { border: none; border-top: 1px solid rgba(255,255,255,0.15); margin: 8px 0; }
+    .tt-plain-lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: #9ca3af; margin-bottom: 3px; }
+    .tt-plain { color: #d1d5db; font-style: italic; }
+
+    /* ── Navigation ───────────────────────────────────────── */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      padding: 11px 26px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn-primary   { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: var(--orange-dark); }
+    .btn-secondary { background: transparent; color: var(--text2); border: 1.5px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--slate); color: var(--text); }
+    .btn:disabled  { opacity: 0.45; cursor: not-allowed; }
+    .nav-note { font-size: 12px; color: var(--text2); }
+
+    /* ── Results ──────────────────────────────────────────── */
+    .results-hd {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .lvl-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lvl-badge-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.75; }
+    .lvl-badge-num { font-size: 34px; font-weight: 800; line-height: 1.1; }
+    .results-title { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+    .results-sub   { font-size: 13px; color: var(--text2); }
+    .results-meta  { font-size: 12px; color: var(--text2); margin-top: 5px; }
+
+    .score-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text2);
+      margin-bottom: 14px;
+    }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-lbl  { font-size: 12px; font-weight: 600; width: 58px; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 10px; background: var(--bg2); border-radius: 5px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill  { height: 100%; border-radius: 5px; transition: width 0.8s ease; }
+    .bar-pct   { font-size: 12px; color: var(--text2); width: 36px; text-align: right; flex-shrink: 0; }
+    .bar-check { font-size: 11px; font-weight: 700; width: 62px; flex-shrink: 0; }
+
+    .recs-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .rec-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; font-size: 13.5px; line-height: 1.5; }
+    .rec-row:last-child { margin-bottom: 0; }
+    .rec-chip {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.4px; padding: 2px 6px; border-radius: 4px;
+      flex-shrink: 0; margin-top: 3px;
+    }
+    .chip-now   { background: #fef2f2; color: #dc2626; }
+    .chip-next  { background: #fff7ed; color: #c2410c; }
+    .chip-later { background: #f0fdf4; color: #15803d; }
+    .rec-ref { font-size: 11px; color: var(--text2); margin-top: 3px; }
+
+    .reg-note {
+      background: var(--blue-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-size: 13px;
+      color: #1e40af;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+    .reg-note strong { display: block; margin-bottom: 4px; }
+
+    .scope-note {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-size: 12.5px;
+      color: var(--text2);
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+    .scope-note strong { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; display: block; margin-bottom: 4px; color: var(--text2); }
+
+    .results-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+    /* ── Print ────────────────────────────────────────────── */
+    @media print {
+      .header, .nav, .restore-banner, .results-actions { display: none !important; }
+      body { background: #fff; }
+      .screen { padding-top: 8px; }
+      .results-hd, .score-panel, .recs-panel, .reg-note, .scope-note {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      #tt { display: none !important; }
+    }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 520px) {
+      .step-tab { font-size: 9.5px; padding: 6px 2px; }
+      .brand-sub { display: none; }
+      .results-hd { flex-direction: column; text-align: center; }
+      .screen-title { font-size: 19px; }
+    }
+
+    /* ── Accessibility ────────────────────────────────────── */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+  </style>
+</head>
+<body>
+
+<h2 class="sr-only">AIMM Self-Assessment Tool — answers five questions per maturity level to determine your organisation's current Artifact Integrity Maturity Model level and recommend next steps.</h2>
+
+<!-- ── Header ──────────────────────────────────────────────── -->
+<header class="header" role="banner">
+  <div class="header-inner">
+    <div class="header-brand">
+      <span class="brand-pill">AIMM</span>
+      <span class="brand-title">Artifact Integrity Maturity Model — Self-Assessment</span>
+      <span class="brand-sub">All answers stay in your browser</span>
+    </div>
+    <nav class="steps" id="steps" aria-label="Assessment progress">
+      <div class="step-tab active" data-s="0">Context</div>
+      <div class="step-tab"        data-s="1">Level 1</div>
+      <div class="step-tab"        data-s="2">Level 2</div>
+      <div class="step-tab"        data-s="3">Level 3</div>
+      <div class="step-tab"        data-s="4">Results</div>
+    </nav>
+  </div>
+</header>
+
+<!-- ── App ─────────────────────────────────────────────────── -->
+<main class="app" role="main">
+  <div id="restore-banner" class="restore-banner" style="display:none">
+    <span>You have a saved assessment in progress — continue where you left off?</span>
+    <div class="restore-btns">
+      <button class="btn-sm btn-sm-primary" onclick="restoreProgress()">Continue</button>
+      <button class="btn-sm btn-sm-ghost"   onclick="dismissRestore()">Start over</button>
+    </div>
+  </div>
+
+  <div id="screen" class="screen"></div>
+
+  <div class="nav" id="nav">
+    <button class="btn btn-secondary" id="btn-back" onclick="goBack()">← Back</button>
+    <span class="nav-note" id="nav-note"></span>
+    <button class="btn btn-primary"   id="btn-next" onclick="goNext()">Next →</button>
+  </div>
+</main>
+
+<!-- ── Tooltip ──────────────────────────────────────────────── -->
+<div id="tt" role="tooltip" aria-live="polite"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     JavaScript
+═══════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ── Glossary ─────────────────────────────────────────────────
+// Source: AIMM paper §3 Key Terms and Definitions
+const GLOSSARY = {
+  'model artifact': {
+    tech:  'An immutable digital object produced by a process, such as a model binary, dataset, or configuration file — treated as a single logical unit for signing purposes.',
+    plain: 'A model file (or set of files) treated as a single tamper-evident package — like a sealed container for your AI model.'
+  },
+  'cryptographic hash': {
+    tech:  'A fixed-length fingerprint computed over the artifact\'s complete contents using an algorithm such as SHA-256. Any modification — even a single bit — produces a completely different hash.',
+    plain: 'A unique digital fingerprint of a file. If anyone changes anything — even one character — the fingerprint changes completely, making tampering immediately detectable.'
+  },
+  'digital signature': {
+    tech:  'A cryptographic mechanism that binds data to a signer\'s private key, enabling verifiers to confirm both the signer\'s identity and that the signed data has not been altered since signing.',
+    plain: 'A tamper-evident seal proving who created or approved something and that it hasn\'t changed since — like a wax seal on an envelope, but mathematically verifiable.'
+  },
+  'provenance attestation': {
+    tech:  'A cryptographically signed claim about an artifact\'s derivation and transformation history, conforming to a defined format specification such as in-toto.',
+    plain: 'A tamper-proof, signed record of where a model came from and what was done to it — equivalent to a verified chain-of-custody document.'
+  },
+  'lineage': {
+    tech:  'The chain of transformations that describes the complete history of an artifact — from original training data through all fine-tuning, quantization, and distillation steps to the deployed version.',
+    plain: 'The full family tree of a model: what it descended from, who worked on it, and every transformation it underwent to become what it is today.'
+  },
+  'admission gating': {
+    tech:  'The mechanism that checks whether artifacts satisfy all policy requirements before reaching deployment targets — a preventive control that blocks non-compliant artifacts before they enter production.',
+    plain: 'An automated checkpoint at the door to production. Like a security guard who checks credentials before entry — non-compliant models are turned away automatically, not flagged after the fact.'
+  },
+  'policy engine': {
+    tech:  'A component that evaluates attestations, lineage metadata, and deployment context against a policy bundle, returning a deployment decision (PASS, WARN, or FAIL). The evaluation result is itself recorded as a signed claim.',
+    plain: 'Automated software that reads signed evidence about a model — who made it, how it was tested, what data it used — and decides whether it\'s allowed to deploy based on your organisation\'s encoded rules.'
+  },
+  'attester': {
+    tech:  'An entity that produces a signed statement about a specific artifact, conforming to a defined predicate type. Introduced at AIMM Level 2.',
+    plain: 'A trusted party who puts their cryptographic signature on a statement about a model — e.g., "I evaluated this model and it meets our safety thresholds."'
+  },
+  'signer': {
+    tech:  'An entity that signs artifacts or attestations, binding the artifact to a verifiable identity using a private key.',
+    plain: 'The person or system whose identity is cryptographically attached to a model or statement — the source of accountability in the trust chain.'
+  },
+  'trust store': {
+    tech:  'A curated set of public keys or certificates representing identities whose signatures a verifier is willing to accept as valid.',
+    plain: 'Your approved list of organisations and systems whose signatures you trust — like an approved-vendor list, but for cryptographic identity.'
+  },
+  'model signing': {
+    tech:  'A cryptographic mechanism that binds a model artifact to an identified producer, enabling consumers to verify both integrity and authenticity.',
+    plain: 'A way to seal a model so that anyone receiving it can prove it came from who it claims and hasn\'t been altered since it was sealed.'
+  },
+  'integrity': {
+    tech:  'Assurance that an artifact has not been altered or tampered with since it was signed.',
+    plain: 'Confidence that a model file is exactly what it was when the producer released it — nothing added, nothing changed, nothing removed.'
+  }
+};
+
+// ── Answer option sets ────────────────────────────────────────
+const OPTS = {
+  std3: [
+    { label: 'No / Not yet',                          score: 0 },
+    { label: 'Partially or in progress',              score: 1 },
+    { label: 'Yes, consistently',                     score: 2 }
+  ],
+  key3: [
+    { label: 'No formal key management',              score: 0 },
+    { label: 'Informal controls in place',            score: 1 },
+    { label: 'Formal process: access controls, rotation schedules, and revocation procedures defined and tested', score: 2 }
+  ],
+  triage3: [
+    { label: 'Days or weeks',                         score: 0 },
+    { label: 'Hours — manual effort required',        score: 1 },
+    { label: 'Minutes — automated detection',         score: 2 }
+  ],
+  prov4: [
+    { label: 'No / Not yet',                          score: 0 },
+    { label: 'Informally documented (e.g., wikis, spreadsheets) — not cryptographically verifiable', score: 1 },
+    { label: 'Structured and cryptographically signed by an identified attester',                     score: 2 },
+    { label: 'Structured, signed, and automatically verified at ingestion or admission',               score: 3 }
+  ],
+  gate4: [
+    { label: 'No process',                            score: 0 },
+    { label: 'Manual approval required',              score: 1 },
+    { label: 'Automated gating in place, but no failover or break-glass procedures defined', score: 2 },
+    { label: 'Automated gating with defined failover, escalation paths, and break-glass procedures',  score: 3 }
+  ]
+};
+
+// Normalise 4-pt score to 0–2 scale for threshold computation
+function norm(raw, maxRaw) { return (raw / maxRaw) * 2; }
+
+// ── Question bank ─────────────────────────────────────────────
+// text: { producer, consumer, both, operator, default }
+// showFor: if set, only render for those roles
+// opts: key into OPTS; is4pt: true when opts has 4 options
+const Q = {
+  l1: [
+    {
+      id: 'l1_q1',
+      text: {
+        producer: 'Do you compute a <span class="gt" data-t="cryptographic hash">cryptographic hash</span> of each <span class="gt" data-t="model artifact">model artifact</span> at the point of release — treating all constituent files as a single logical unit?',
+        consumer: 'Do you compute or verify a <span class="gt" data-t="cryptographic hash">cryptographic hash</span> of <span class="gt" data-t="model artifact">model artifacts</span> you receive, to confirm they have not been altered in transit?',
+        both:     'Do you compute a <span class="gt" data-t="cryptographic hash">cryptographic hash</span> for <span class="gt" data-t="model artifact">model artifacts</span> you publish, and verify hashes for artifacts you receive?',
+        operator: 'Do you enforce <span class="gt" data-t="cryptographic hash">cryptographic hash</span> verification at your deployment or ingestion boundary before any <span class="gt" data-t="model artifact">model artifact</span> is admitted?'
+      },
+      opts: 'std3'
+    },
+    {
+      id: 'l1_q2',
+      text: {
+        producer: 'Are your <span class="gt" data-t="model artifact">model artifacts</span> digitally signed by an identified <span class="gt" data-t="signer">signer</span> before distribution — binding the artifact\'s exact contents to your organisation\'s verifiable identity?',
+        consumer: 'Do you require <span class="gt" data-t="model artifact">model artifacts</span> to carry a valid <span class="gt" data-t="digital signature">digital signature</span> from an identified producer before accepting them into your environment?',
+        both:     'Do you sign <span class="gt" data-t="model artifact">model artifacts</span> you publish with a <span class="gt" data-t="digital signature">digital signature</span>, and require valid signatures on artifacts you receive?',
+        operator: 'Do you require a valid <span class="gt" data-t="digital signature">digital signature</span> from an identified producer on all <span class="gt" data-t="model artifact">model artifacts</span> before they are admitted to your platform?'
+      },
+      opts: 'std3'
+    },
+    {
+      id: 'l1_q3',
+      text: {
+        producer: 'Do consumers of your models have a documented process for verifying your signatures — checking both signature validity and the <span class="gt" data-t="signer">signer</span>\'s identity against a <span class="gt" data-t="trust store">trust store</span>?',
+        consumer: 'Do you verify <span class="gt" data-t="model artifact">model artifact</span> signatures before loading or deploying a model — checking both validity and the <span class="gt" data-t="signer">signer</span>\'s identity against your <span class="gt" data-t="trust store">trust store</span>?',
+        both:     'Do you verify signatures on artifacts you receive against your <span class="gt" data-t="trust store">trust store</span>, and support similar verification by consumers of your own artifacts?',
+        operator: 'Is signature verification automated and mandatory at your ingestion boundary, checking both cryptographic validity and <span class="gt" data-t="signer">signer</span> identity against a curated <span class="gt" data-t="trust store">trust store</span>?'
+      },
+      opts: 'std3'
+    },
+    {
+      id: 'l1_q4',
+      text: {
+        producer: 'Is there an enforced process ensuring that unsigned or invalidly signed versions of your artifacts are rejected before entering any downstream pipeline or consumer environment?',
+        consumer: 'Does a failed signature verification automatically trigger rejection of the <span class="gt" data-t="model artifact">model artifact</span> — rather than routing it to manual review?',
+        both:     'Does failed verification automatically reject artifacts you receive, and is there an enforcement mechanism preventing your own unsigned artifacts from reaching consumer environments?',
+        operator: 'Does a failed signature check automatically block admission, with defined escalation paths for legitimate exceptions?'
+      },
+      opts: 'std3'
+    },
+    {
+      id: 'l1_q5',
+      text: {
+        default: 'Are <span class="gt" data-t="model signing">signing</span> keys protected with appropriate access controls, and are key rotation schedules and revocation procedures defined and tested before they are needed?'
+      },
+      opts: 'key3'
+    }
+  ],
+
+  l2: [
+    {
+      id: 'l2_q1',
+      is4pt: true,
+      text: {
+        producer: 'Do you record which parent <span class="gt" data-t="model artifact">artifacts</span> — base models, datasets, training scripts, and configurations — each new model artifact derives from?',
+        consumer: 'When you receive a model, do you obtain and validate records documenting which parent <span class="gt" data-t="model artifact">artifacts</span> it derives from?',
+        both:     'Do you record parent artifact derivation for models you publish, and validate such records for models you receive?',
+        operator: 'Do you require records documenting parent <span class="gt" data-t="model artifact">artifact</span> derivation as a precondition for admission?'
+      },
+      opts: 'prov4'
+    },
+    {
+      id: 'l2_q2',
+      is4pt: true,
+      text: {
+        producer: 'Can you trace any <span class="gt" data-t="model artifact">model artifact</span> you have published back through its full <span class="gt" data-t="lineage">derivation chain</span> — from the distributed artifact back to the base model and original training data?',
+        consumer: 'Can you trace the full <span class="gt" data-t="lineage">derivation chain</span> of any model you have deployed — from the running version back to its original sources?',
+        both:     'Can you trace the full <span class="gt" data-t="lineage">derivation chain</span> of both models you publish and models you have deployed?',
+        operator: 'Can you reconstruct the full <span class="gt" data-t="lineage">derivation chain</span> of any <span class="gt" data-t="model artifact">artifact</span> admitted to your platform?'
+      },
+      opts: 'prov4'
+    },
+    {
+      id: 'l2_q3',
+      text: {
+        producer: 'If a vulnerability is discovered in a foundation model you used, how quickly can you identify all <span class="gt" data-t="model artifact">model artifacts</span> you have published that descend from it?',
+        consumer: 'If a vulnerability is discovered in a base model, how quickly can you identify all models in your environment that descend from it?',
+        both:     'If a vulnerability is discovered in a base model, how quickly can you identify all affected models — both those you have published and those running in your environment?',
+        operator: 'If a vulnerability is discovered in a base model, how quickly can your platform identify all admitted artifacts that descend from it?'
+      },
+      opts: 'triage3'
+    },
+    {
+      id: 'l2_q4',
+      is4pt: true,
+      text: {
+        producer: 'Do you produce <span class="gt" data-t="provenance attestation">provenance attestations</span> — structured, signed records documenting transformation processes and derivation relationships — alongside the artifacts you publish?',
+        consumer: 'Do you validate that <span class="gt" data-t="provenance attestation">provenance attestations</span> accompanying a model are structured, signed by identified <span class="gt" data-t="attester">attesters</span>, and verifiable against your policies?',
+        both:     'Do you produce signed <span class="gt" data-t="provenance attestation">provenance attestations</span> for models you publish, and validate such attestations for models you receive?',
+        operator: 'Do you require <span class="gt" data-t="provenance attestation">provenance attestations</span> to be structured and signed by identified <span class="gt" data-t="attester">attesters</span> before admitting artifacts?'
+      },
+      opts: 'prov4'
+    },
+    {
+      id: 'l2_q5',
+      text: {
+        producer: 'Do you provide <span class="gt" data-t="lineage">lineage</span> records to consumers when your models derive from third-party or open-source foundation models — documenting the provenance chain across organisational boundaries?',
+        consumer: 'Do you track and verify <span class="gt" data-t="lineage">lineage</span> for models sourced from external organisations or public repositories?',
+        both:     'Do you track <span class="gt" data-t="lineage">lineage</span> across organisational boundaries — for foundation models you receive and for derivatives you publish that build on third-party models?',
+        operator: 'Do you maintain and verify <span class="gt" data-t="lineage">lineage</span> records across organisational boundaries for all admitted artifacts?'
+      },
+      opts: 'std3'
+    },
+    {
+      id: 'l2_q6',
+      showFor: ['both'],
+      text: {
+        both: 'Before publishing a derivative model, do you verify the <span class="gt" data-t="integrity">integrity</span> and <span class="gt" data-t="provenance attestation">provenance attestations</span> of the foundation models you used as inputs — confirming they are what they claim to be?'
+      },
+      opts: 'std3'
+    }
+  ],
+
+  l3: [
+    {
+      id: 'l3_q1',
+      text: {
+        producer: 'Are process attestations — signed statements documenting your training pipeline identity, build environment, and configuration — generated automatically as part of your standard workflows, rather than added manually after the fact?',
+        consumer: 'Do you require process attestations from producers as a precondition for deploying a model, and do you validate their signatures against trusted <span class="gt" data-t="attester">attester</span> identities?',
+        both:     'Do you generate process attestations automatically for models you publish, and require them from producers of models you deploy?',
+        operator: 'Do you require process attestations as a precondition for artifact admission, and does your <span class="gt" data-t="policy engine">policy engine</span> validate them automatically?'
+      },
+      opts: 'std3'
+    },
+    {
+      id: 'l3_q2',
+      text: {
+        producer: 'Do you produce model attestations — signed by the responsible evaluation team — documenting evaluation metrics, quality measurements, fairness assessments, and safety benchmark results?',
+        consumer: 'Do you require model attestations covering evaluation quality, fairness, and safety results, and do you enforce minimum thresholds as a deployment policy requirement?',
+        both:     'Do you produce signed model quality and safety attestations for models you publish, and enforce minimum thresholds on attestations for models you deploy?',
+        operator: 'Does your <span class="gt" data-t="policy engine">policy engine</span> enforce minimum thresholds on model attestation claims — such as accuracy benchmarks, fairness metrics, and safety evaluations — before admission?'
+      },
+      opts: 'std3'
+    },
+    {
+      id: 'l3_q3',
+      text: {
+        producer: 'Do you produce data attestations documenting dataset provenance, collection methodology, preprocessing, PII scanning results, and licensing status — conforming to a defined predicate schema?',
+        consumer: 'Do you require data attestations covering dataset source, licensing compliance, and PII scanning status before deploying a model, and enforce these as policy requirements?',
+        both:     'Do you produce data attestations for training data used in models you publish, and require equivalent attestations for models you deploy?',
+        operator: 'Does your <span class="gt" data-t="policy engine">policy engine</span> enforce data attestation requirements — including licensing compliance, PII scanning results, and dataset provenance — as admission criteria?'
+      },
+      opts: 'std3'
+    },
+    {
+      id: 'l3_q4',
+      text: {
+        producer: 'Are your published artifacts evaluated against an automated <span class="gt" data-t="policy engine">policy engine</span> before reaching production — with the evaluation result recorded as a signed claim?',
+        consumer: 'Do you use a <span class="gt" data-t="policy engine">policy engine</span> to automatically evaluate an artifact\'s attestations against your organisational rules, returning PASS, WARN, or FAIL decisions?',
+        both:     'Is a <span class="gt" data-t="policy engine">policy engine</span> used — by you or your deployment infrastructure — to evaluate attestations automatically before models reach production?',
+        operator: 'Have you deployed a <span class="gt" data-t="policy engine">policy engine</span> that evaluates attestations, <span class="gt" data-t="lineage">lineage</span> metadata, and deployment context against a policy bundle, producing signed deployment decisions?'
+      },
+      opts: 'std3'
+    },
+    {
+      id: 'l3_q5',
+      is4pt: true,
+      text: {
+        producer: 'Are your artifacts blocked from reaching production if they fail policy evaluation — a preventive control, rather than a flag raised after deployment?',
+        consumer: 'Do you use <span class="gt" data-t="admission gating">admission gating</span> to automatically block model artifacts that lack required attestation categories or that fail policy evaluation?',
+        both:     'Is <span class="gt" data-t="admission gating">admission gating</span> enforced — at your deployment boundary or in your infrastructure — to block non-compliant artifacts before they reach production?',
+        operator: 'Is <span class="gt" data-t="admission gating">admission gating</span> implemented as a mandatory production control, with defined failover behavior, escalation paths, and break-glass procedures for when the <span class="gt" data-t="policy engine">policy engine</span> is unavailable?'
+      },
+      opts: 'gate4'
+    },
+    {
+      id: 'l3_q6',
+      showFor: ['operator'],
+      text: {
+        operator: 'Are failover behavior, escalation paths, and break-glass procedures defined and tested for scenarios where your <span class="gt" data-t="policy engine">policy engine</span> is unavailable or returns an unexpected error?'
+      },
+      opts: 'std3'
+    }
+  ]
+};
+
+// ── State ─────────────────────────────────────────────────────
+let S = {
+  screen: 0,       // 0=context  1=L1  2=L2  3=L3  4=results
+  role: null,      // 'producer'|'consumer'|'both'|'operator'
+  depth: 'tech',   // 'tech'|'plain'
+  stakes: null,    // 'research'|'internal'|'production'|'regulated'
+  regs: [],        // array of regulation keys
+  ans: {}          // { qid: optionIndex }
+};
+
+// ── Persistence ───────────────────────────────────────────────
+const SAVE_KEY = 'aimm_v1';
+function save()    { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} }
+function loadSave(){ try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){ return null; } }
+
+function restoreProgress() {
+  const sv = loadSave();
+  if (sv) { S = sv; render(); updateSteps(); }
+  document.getElementById('restore-banner').style.display = 'none';
+}
+function dismissRestore() {
+  localStorage.removeItem(SAVE_KEY);
+  document.getElementById('restore-banner').style.display = 'none';
+}
+
+// ── Question helpers ──────────────────────────────────────────
+function qText(q) {
+  const t = q.text;
+  return t[S.role] || t.default || t.producer || t.consumer || '';
+}
+
+function levelQs(lvl) {
+  return Q['l'+lvl].filter(q => !q.showFor || q.showFor.includes(S.role));
+}
+
+// ── Tooltip ───────────────────────────────────────────────────
+const TT = document.getElementById('tt');
+let ttOpen = false;
+
+function showTT(term, el) {
+  const g = GLOSSARY[term]; if (!g) return;
+  const isPlain = S.depth === 'plain';
+  let h = `<div class="tt-term">${term}</div><div class="tt-def">${g.tech}</div>`;
+  if (isPlain && g.plain !== g.tech) {
+    h += `<hr class="tt-divider"><div class="tt-plain-lbl">Plain language</div><div class="tt-plain">${g.plain}</div>`;
+  }
+  TT.innerHTML = h;
+  TT.style.display = 'block';
+  // Position
+  const r = el.getBoundingClientRect();
+  const tw = TT.offsetWidth || 290, th = TT.offsetHeight || 80;
+  let l = r.left, t = r.bottom + 8;
+  if (l + tw > window.innerWidth - 10) l = window.innerWidth - tw - 10;
+  if (t + th > window.innerHeight - 10) t = r.top - th - 8;
+  TT.style.left = l + 'px'; TT.style.top = t + 'px';
+  ttOpen = true;
+}
+function hideTT() { TT.style.display = 'none'; ttOpen = false; }
+
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('gt')) {
+    e.stopPropagation();
+    ttOpen ? hideTT() : showTT(e.target.getAttribute('data-t'), e.target);
+  } else { hideTT(); }
+});
+
+// ── Render ────────────────────────────────────────────────────
+function render() {
+  const sc = document.getElementById('screen');
+  const nav = document.getElementById('nav');
+  const back = document.getElementById('btn-back');
+  const next = document.getElementById('btn-next');
+  const note = document.getElementById('nav-note');
+
+  if (S.screen === 4) {
+    sc.innerHTML = renderResults();
+    nav.style.display = 'none';
+    return;
+  }
+
+  nav.style.display = 'flex';
+  back.style.display = S.screen === 0 ? 'none' : '';
+  next.textContent = S.screen === 3 ? 'See Results →' : 'Next →';
+  note.textContent = `Screen ${S.screen + 1} of 5`;
+
+  const screens = [renderContext, renderL1, renderL2, renderL3];
+  sc.innerHTML = screens[S.screen]();
+  wire();
+}
+
+// ── Context screen ────────────────────────────────────────────
+function renderContext() {
+  return `
+    <h1 class="screen-title">Tell us about your organisation</h1>
+    <p class="screen-desc">Your answers shape which questions apply to you, how terminology is explained, and how recommendations are framed. Nothing leaves your browser.</p>
+
+    <div class="form-field">
+      <label class="form-label">What is your primary role in the AI/ML supply chain?</label>
+      <div class="radio-group">
+        ${ro('role','producer','Model Producer','You train, fine-tune, quantize, or otherwise create and publish model artifacts')}
+        ${ro('role','consumer','Model Consumer','You download, verify, and deploy model artifacts created by others')}
+        ${ro('role','both','Both Producer and Consumer','You use foundation models and publish your own derivatives — the most common real-world scenario')}
+        ${ro('role','operator','Platform / Infrastructure Operator','You manage the deployment infrastructure, admission pipelines, or model registries that others use')}
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label">What best describes your primary deployment context?</label>
+      <div class="radio-group">
+        ${ro('stakes','research','Research &amp; exploration','Experimental work, prototyping, or internal research not yet in production')}
+        ${ro('stakes','internal','Internal tooling','Production systems used within the organisation — not externally facing')}
+        ${ro('stakes','production','Customer-facing production','Models that reach end users or external partners')}
+        ${ro('stakes','regulated','High-stakes or regulated applications','Clinical, financial, safety-critical, or applications under active regulatory scrutiny')}
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label">Which regulatory frameworks apply to your organisation?
+        <span style="font-weight:400;color:var(--text2)"> (select all that apply)</span>
+      </label>
+      <div class="check-group">
+        ${co('eu_ai_act','EU AI Act')}
+        ${co('nist_rmf','NIST AI Risk Management Framework')}
+        ${co('iso_42001','ISO/IEC 42001')}
+        ${co('soc2','SOC 2')}
+        ${co('other','Other regulatory obligations')}
+        ${co('none','None currently')}
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label">How would you like technical terms explained?</label>
+      <p class="form-hint">This affects tooltip definitions shown throughout the assessment.</p>
+      <div class="radio-group">
+        ${ro('depth','tech','Technical — exact definitions from the AIMM paper','')}
+        ${ro('depth','plain','Plain language — business-risk explanations shown alongside technical definitions','')}
+      </div>
+    </div>
+  `;
+}
+
+function ro(group, val, label, desc) {
+  const sel = (group === 'role' && S.role === val) ||
+              (group === 'stakes' && S.stakes === val) ||
+              (group === 'depth' && S.depth === val);
+  return `<label class="radio-option${sel?' sel':''}" data-g="${group}" data-v="${val}">
+    <input type="radio" name="${group}" value="${val}"${sel?' checked':''}>
+    <span><strong>${label}</strong>${desc?`<span class="opt-desc">${desc}</span>`:''}</span>
+  </label>`;
+}
+function co(val, label) {
+  const sel = S.regs.includes(val);
+  return `<label class="check-option${sel?' sel':''}" data-g="regs" data-v="${val}">
+    <input type="checkbox" name="regs" value="${val}"${sel?' checked':''}>
+    <span>${label}</span>
+  </label>`;
+}
+
+// ── Level screen renderer (shared) ───────────────────────────
+function renderLevelScreen(lvl) {
+  const role = S.role || 'producer';
+  const qs = levelQs(lvl);
+  const cfg = {
+    1: { title:'Level 1 — Basic Artifact Integrity',
+         desc:'These questions assess whether your organisation has established cryptographic guarantees that model artifacts are authentic and have not been tampered with.',
+         color:'#f97316' },
+    2: { title:'Level 2 — Provenance and Lineage',
+         desc:'These questions assess whether your organisation can trace where model artifacts come from and verify the chain of transformations that produced them.',
+         color:'#f59e0b' },
+    3: { title:'Level 3 — Structured Attestations and Policy Automation',
+         desc:'These questions assess whether your organisation uses structured, signed evidence to enforce deployment policies automatically — moving from trust-by-convention to trust-by-evidence.',
+         color:'#10b981' }
+  }[lvl];
+
+  let html = `
+    <h1 class="screen-title" style="color:${cfg.color}">${cfg.title}</h1>
+    <p class="screen-desc">${cfg.desc}</p>
+    <div id="val-error" class="val-error">Please answer all questions before continuing.</div>
+  `;
+
+  if (role === 'both' && lvl === 2) {
+    html += `<p style="font-size:13px;color:var(--text2);background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:18px;line-height:1.6;">
+      Because your organisation both publishes and consumes model artifacts, these questions address both directions of trust — covering your responsibilities as a producer of derivatives and as a consumer of foundation models.
+    </p>`;
+  }
+
+  qs.forEach((q, i) => {
+    const opts = OPTS[q.opts];
+    const ans  = S.ans[q.id];
+    html += `
+      <div class="q-card" id="qc_${q.id}">
+        <div class="q-meta">
+          <span class="q-num">Question ${i+1} of ${qs.length}</span>
+          ${q.is4pt ? '<span class="q-badge-4pt">4-point scale</span>' : ''}
+        </div>
+        <div class="q-text">${qText(q)}</div>
+        <div class="q-options">
+          ${opts.map((o,oi) => `
+            <label class="q-opt${ans===oi?' sel':''}" data-qid="${q.id}" data-i="${oi}">
+              <input type="radio" name="${q.id}" value="${oi}"${ans===oi?' checked':''}>
+              <span class="q-opt-label">${o.label}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  });
+  return html;
+}
+const renderL1 = () => renderLevelScreen(1);
+const renderL2 = () => renderLevelScreen(2);
+const renderL3 = () => renderLevelScreen(3);
+
+// ── Wire event handlers ───────────────────────────────────────
+function wire() {
+  // Context: radio + checkbox options
+  document.querySelectorAll('.radio-option').forEach(el => {
+    el.addEventListener('click', function() {
+      const g = this.dataset.g, v = this.dataset.v;
+      if      (g === 'role')  S.role  = v;
+      else if (g === 'stakes') S.stakes = v;
+      else if (g === 'depth') S.depth = v;
+      document.querySelectorAll(`.radio-option[data-g="${g}"]`).forEach(e => {
+        e.classList.remove('sel');
+        e.querySelector('input').checked = false;
+      });
+      this.classList.add('sel');
+      this.querySelector('input').checked = true;
+      save();
+    });
+  });
+
+  document.querySelectorAll('.check-option').forEach(el => {
+    el.addEventListener('click', function() {
+      const v = this.dataset.v;
+      const cb = this.querySelector('input');
+      if (v === 'none') {
+        S.regs = ['none'];
+        document.querySelectorAll('.check-option').forEach(e => {
+          e.classList.remove('sel'); e.querySelector('input').checked = false;
+        });
+      } else {
+        S.regs = S.regs.filter(r => r !== 'none');
+        const noneEl = document.querySelector('.check-option[data-v="none"]');
+        if (noneEl) { noneEl.classList.remove('sel'); noneEl.querySelector('input').checked = false; }
+        if (S.regs.includes(v)) {
+          S.regs = S.regs.filter(r => r !== v);
+          this.classList.remove('sel'); cb.checked = false;
+          save(); return;
+        } else {
+          S.regs.push(v);
+        }
+      }
+      this.classList.add('sel'); cb.checked = true;
+      save();
+    });
+  });
+
+  // Question options
+  document.querySelectorAll('.q-opt').forEach(el => {
+    el.addEventListener('click', function() {
+      const qid = this.dataset.qid, idx = parseInt(this.dataset.i);
+      S.ans[qid] = idx;
+      document.querySelectorAll(`.q-opt[data-qid="${qid}"]`).forEach(e => {
+        e.classList.remove('sel'); e.querySelector('input').checked = false;
+      });
+      this.classList.add('sel'); this.querySelector('input').checked = true;
+      const ve = document.getElementById('val-error');
+      if (ve) ve.classList.remove('show');
+      save();
+    });
+  });
+}
+
+// ── Navigation ────────────────────────────────────────────────
+function validate() {
+  if (S.screen === 0) return S.role && S.stakes && S.depth;
+  if (S.screen >= 1 && S.screen <= 3) {
+    return levelQs(S.screen).every(q => S.ans[q.id] !== undefined);
+  }
+  return true;
+}
+
+function goNext() {
+  if (!validate()) {
+    const ve = document.getElementById('val-error');
+    if (ve) { ve.classList.add('show'); ve.scrollIntoView({ behavior:'smooth', block:'nearest' }); }
+    return;
+  }
+  S.screen++; save(); render(); updateSteps();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+function goBack() {
+  if (S.screen > 0) {
+    S.screen--; save(); render(); updateSteps();
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+}
+
+function updateSteps() {
+  document.querySelectorAll('.step-tab').forEach((el, i) => {
+    el.classList.remove('active','done');
+    if (i === S.screen) el.classList.add('active');
+    else if (i < S.screen) el.classList.add('done');
+  });
+}
+
+// ── Scoring ───────────────────────────────────────────────────
+function scoreLevel(lvl) {
+  const qs = levelQs(lvl);
+  if (!qs.length) return 0;
+  let sum = 0, maxSum = 0;
+  qs.forEach(q => {
+    const raw = S.ans[q.id] ?? 0;
+    const maxRaw = OPTS[q.opts].length - 1;
+    sum += norm(raw, maxRaw);
+    maxSum += 2;
+  });
+  return Math.round((sum / maxSum) * 100);
+}
+
+function currentLevel(l1, l2, l3) {
+  if (l1 >= 70 && l2 >= 70 && l3 >= 70) return 3;
+  if (l1 >= 70 && l2 >= 70)             return 2;
+  if (l1 >= 70)                         return 1;
+  return 0;
+}
+
+// ── Recommendations ───────────────────────────────────────────
+// Recommendation text keyed by question ID and role
+const RECS = {
+  l1_q1: {
+    producer: 'Begin computing cryptographic hashes (SHA-256) of all model artifacts at release boundaries — treating all constituent files as a single logical unit.',
+    consumer: 'Implement hash verification for all model artifacts you receive before loading or deploying them.',
+    both:     'Compute cryptographic hashes at your release boundary and verify hashes for artifacts you receive.',
+    operator: 'Enforce hash verification at your deployment boundary as a first admission control.',
+    ref: '§5.1 Level 1 — Implementation approach'
+  },
+  l1_q2: {
+    producer: 'Implement digital signing of model artifacts at release, using a key pair held by your organisation and published to a trust store that consumers can reference.',
+    consumer: 'Require valid digital signatures on all model artifacts you accept, and reject those that arrive unsigned.',
+    both:     'Sign artifacts you publish and enforce signature requirements on artifacts you accept.',
+    operator: 'Make valid signatures a non-negotiable admission criterion.',
+    ref: '§5.1 Level 1 — Implementation approach'
+  },
+  l1_q3: {
+    producer: 'Provide consumers with a public key or trust store reference so they can verify your signatures — document the verification process.',
+    consumer: 'Automate signature verification at ingestion rather than relying on manual steps.',
+    both:     'Automate verification in both directions — check signatures you receive, and make yours easily verifiable.',
+    operator: 'Automated signature checking at ingestion is not optional at scale; manual verification creates a gap.',
+    ref: '§5.1 Level 1 — Consumer verification'
+  },
+  l1_q4: {
+    producer: 'Ensure your distribution process makes it impossible to deliver an unsigned artifact — verification failure should be a hard stop, not a warning.',
+    consumer: 'Configure your pipeline to automatically reject artifacts with invalid or missing signatures, with defined escalation paths for legitimate exceptions.',
+    both:     'Enforce automatic rejection on both sides — what you receive and what you distribute.',
+    operator: 'Admission must automatically block artifacts that fail signature checks.',
+    ref: '§5.1 Level 1 — Interpreting verification results'
+  },
+  l1_q5: {
+    default: 'Establish formal key management before expanding signing coverage: define who holds keys, how access is controlled, when keys rotate, and how compromised keys are revoked and replaced.',
+    ref: '§8 Key management foundations'
+  },
+  l2_q1: {
+    producer: 'Begin recording parent artifact derivation for your highest-risk models — at minimum, document which base model and dataset a fine-tuned model derives from.',
+    consumer: 'Require derivation records from producers and validate them at ingestion.',
+    both:     'Record derivation for what you publish; require and validate it for what you receive.',
+    operator: 'Require derivation records as an admission prerequisite for non-trivial artifacts.',
+    ref: '§5.2 Level 2 — Provenance attestations'
+  },
+  l2_q2: {
+    producer: 'Implement signature chaining: when publishing a derived artifact, include a reference to the parent artifact\'s signature or provenance attestation — enabling transitive verification.',
+    consumer: 'Implement lineage traversal in your ingestion pipeline — verify the full chain, not just the leaf artifact.',
+    both:     'Chain signatures when you publish; traverse them when you ingest.',
+    operator: 'Build lineage traversal into your admission pipeline.',
+    ref: '§5.2 Level 2 — Lineage tracking through signature chaining'
+  },
+  l2_q3: {
+    default: 'The inability to quickly find affected derivatives is the key risk lineage tracking addresses. Build a searchable index of artifact derivation relationships as a first step.',
+    ref: '§5.2 Level 2 — Enhanced vulnerability triage'
+  },
+  l2_q4: {
+    producer: 'Begin producing provenance attestations in a structured format (e.g., in-toto) for your most critical derived models.',
+    consumer: 'Validate provenance attestation signatures against your trust store at ingestion.',
+    both:     'Produce structured attestations for what you publish; validate them for what you receive.',
+    operator: 'Require structured, signed provenance attestations as an admission prerequisite.',
+    ref: '§5.2 Level 2 — Provenance attestations'
+  },
+  l2_q5: {
+    default: 'Extend lineage records to cover artifacts sourced from external organisations or public repositories — document the organisational boundary explicitly in your provenance records.',
+    ref: '§5.2 Level 2 — Multi-party accountability'
+  },
+  l2_q6: {
+    default: 'Before publishing a derivative, verify the integrity and provenance of the foundation models you used as inputs — establish that your starting point is itself trustworthy.',
+    ref: '§5.2 Level 2 — Implementation approach'
+  },
+  l3_q1: {
+    producer: 'Integrate process attestation generation into your training and packaging pipelines so it happens automatically — not as a manual post-step that is easy to skip.',
+    consumer: 'Add process attestation validation to your ingestion checks.',
+    both:     'Automate process attestation generation in your pipelines; validate them at ingestion.',
+    operator: 'Make process attestations a required admission criterion and validate them automatically.',
+    ref: '§5.3 Level 3 — Process attestations'
+  },
+  l3_q2: {
+    default: 'Implement model attestations covering evaluation quality, fairness, and safety — signed by the team responsible for evaluation, not self-attested by the producer.',
+    ref: '§5.3 Level 3 — Model attestations'
+  },
+  l3_q3: {
+    default: 'Implement data attestations covering dataset provenance, PII scanning, and licensing — these carry particular regulatory weight under the EU AI Act and NIST AI RMF.',
+    ref: '§5.3 Level 3 — Data attestations'
+  },
+  l3_q4: {
+    default: 'Deploy a policy engine that evaluates attestations against encoded rules and returns signed PASS/WARN/FAIL decisions — the signed result becomes part of the audit trail.',
+    ref: '§5.3 Level 3 — Verification through policy automation'
+  },
+  l3_q5: {
+    default: 'Connect the policy engine to your deployment pipeline so that FAIL decisions block deployment rather than generating advisory warnings that may be overridden.',
+    ref: '§5.3 Level 3 — Admission gating'
+  },
+  l3_q6: {
+    default: 'Define and test failover, escalation, and break-glass procedures for policy engine unavailability — without these, an outage becomes a production incident.',
+    ref: '§5.3 Level 3 — Operator workflow integration'
+  }
+};
+
+function recText(qid) {
+  const r = RECS[qid]; if (!r) return null;
+  return r[S.role] || r.default || r.producer || null;
+}
+
+function generateRecs(l1, l2, l3, lvl) {
+  const isRegulated = S.stakes === 'regulated' || S.regs.some(r => ['eu_ai_act','nist_rmf','iso_42001'].includes(r));
+  const isResearch  = S.stakes === 'research';
+  const recs = [];
+  const seen = new Set();
+
+  function addGaps(level, urgency, limit) {
+    const qs = levelQs(level);
+    const gaps = qs
+      .map(q => {
+        const raw = S.ans[q.id] ?? 0;
+        const maxRaw = OPTS[q.opts].length - 1;
+        return { q, ns: norm(raw, maxRaw) };
+      })
+      .filter(x => x.ns < 2)
+      .sort((a,b) => a.ns - b.ns)
+      .slice(0, limit);
+
+    gaps.forEach(({q}) => {
+      if (seen.has(q.id)) return;
+      const txt = recText(q.id);
+      if (txt) { recs.push({ urgency, text: txt, ref: RECS[q.id]?.ref }); seen.add(q.id); }
+    });
+  }
+
+  // Gaps at current level
+  if (lvl === 0) addGaps(1, 'now', 3);
+  else addGaps(lvl, 'now', 2);
+
+  // Key management always surfaces if incomplete
+  const kmRaw = S.ans['l1_q5'] ?? 0;
+  if (norm(kmRaw, 2) < 2 && !seen.has('l1_q5')) {
+    recs.push({ urgency:'now', text: RECS.l1_q5.default, ref: RECS.l1_q5.ref });
+    seen.add('l1_q5');
+  }
+
+  // Entry to next level
+  if (lvl < 3) {
+    addGaps(lvl + 1, 'next', 2);
+  }
+
+  // Regulatory urgency
+  if (isRegulated && lvl < 2) {
+    const regNames = S.regs
+      .filter(r => ['eu_ai_act','nist_rmf','iso_42001'].includes(r))
+      .map(r => ({eu_ai_act:'EU AI Act', nist_rmf:'NIST AI RMF', iso_42001:'ISO/IEC 42001'})[r])
+      .join(' and ');
+    recs.push({
+      urgency: 'next',
+      text: `Your regulatory context (${regNames || 'selected frameworks'}) requires documented model provenance, traceability, and audit-ready integrity evidence. Advancing to Level 2 provides the cryptographically verifiable records those frameworks require.`,
+      ref: '§2 Regulatory and governance context'
+    });
+  }
+
+  // Later: L3 guidance
+  if (isResearch) {
+    recs.push({ urgency:'later', text:'For a research context, defer Level 3 until a clear policy requirement exists. Premature adoption of structured attestations and policy engines imposes significant overhead without proportionate benefit.', ref:'§8 Incremental adoption strategies' });
+  } else if (lvl < 3) {
+    recs.push({ urgency:'later', text:'Level 3 is most valuable for regulated environments and high-stakes production deployments. Defer until both a clear policy requirement and the attestation infrastructure to support it are in place.', ref:'§5.3 Level 3 intent' });
+  }
+
+  return recs.slice(0, 7);
+}
+
+// ── Results screen ────────────────────────────────────────────
+function renderResults() {
+  const l1 = scoreLevel(1), l2 = scoreLevel(2), l3 = scoreLevel(3);
+  const lvl = currentLevel(l1, l2, l3);
+  const recs = generateRecs(l1, l2, l3, lvl);
+  const isRegulated = S.stakes === 'regulated' || S.regs.some(r => ['eu_ai_act','nist_rmf','iso_42001'].includes(r));
+
+  const meta = [
+    { label:'Level 0', name:'Getting Started',
+      sub:'Signing and integrity controls are not yet consistently in place.',
+      bg:'#f3f4f6', color:'#374151', border:'#9ca3af' },
+    { label:'Level 1', name:'Basic Artifact Integrity',
+      sub:'Cryptographic signing and integrity verification are established.',
+      bg:'#fff7ed', color:'#c2410c', border:'#f97316' },
+    { label:'Level 2', name:'Provenance and Lineage',
+      sub:'Verifiable chains of custody link artifacts to their origins.',
+      bg:'#fffbeb', color:'#b45309', border:'#f59e0b' },
+    { label:'Level 3', name:'Structured Attestations and Policy Automation',
+      sub:'Trust-by-evidence: policy engines enforce compliance before deployment.',
+      bg:'#f0fdf4', color:'#15803d', border:'#10b981' }
+  ][lvl];
+
+  const regLabel = S.regs.filter(r => ['eu_ai_act','nist_rmf','iso_42001'].includes(r))
+    .map(r => ({eu_ai_act:'EU AI Act', nist_rmf:'NIST AI RMF', iso_42001:'ISO/IEC 42001'})[r]).join(', ');
+
+  let html = `<h1 class="screen-title">Your AIMM Assessment Results</h1>
+
+  <div class="results-hd" style="border-left:4px solid ${meta.border}">
+    <div class="lvl-badge" style="background:${meta.bg};color:${meta.color}">
+      <span class="lvl-badge-lbl">AIMM</span>
+      <span class="lvl-badge-num">${lvl}</span>
+    </div>
+    <div>
+      <div class="results-title">${meta.label}: ${meta.name}</div>
+      <div class="results-sub">${meta.sub}</div>
+      <div class="results-meta">
+        Role: ${roleLabel(S.role)} &nbsp;·&nbsp; Context: ${stakesLabel(S.stakes)}
+        ${regLabel ? ` &nbsp;·&nbsp; ${regLabel}` : ''}
+      </div>
+    </div>
+  </div>
+
+  <div class="score-panel">
+    <div class="panel-title">Score by maturity level (≥ 70% = achieved)</div>
+    ${bar('Level 1', l1, '#f97316')}
+    ${bar('Level 2', l2, '#f59e0b')}
+    ${bar('Level 3', l3, '#10b981')}
+  </div>`;
+
+  if (isRegulated && regLabel) {
+    html += `<div class="reg-note">
+      <strong>Regulatory context: ${regLabel}</strong>
+      These frameworks require organisations to understand dependencies on third-party models, document model origins and training data, and maintain artifacts supporting auditing and incident response. Level 2 provides cryptographically verifiable provenance records; Level 3 adds continuous compliance evidence generated automatically as a byproduct of normal operations.
+    </div>`;
+  }
+
+  html += `<div class="recs-panel">
+    <div class="panel-title">Prioritised next steps</div>
+    ${recs.map(r => `
+      <div class="rec-row">
+        <span class="rec-chip chip-${r.urgency}">${r.urgency}</span>
+        <div>${r.text}${r.ref ? `<div class="rec-ref">See ${r.ref}</div>` : ''}</div>
+      </div>`).join('')}
+  </div>
+
+  <div class="scope-note">
+    <strong>Scope reminder</strong>
+    Model artifact signing and attestation provides integrity (the artifact has not been modified) and authenticity (the signer's identity is verified). It does not guarantee correctness, safety, fairness, or benign runtime behaviour. AIMM is one essential layer in a defence-in-depth strategy, complemented by behavioural testing, runtime monitoring, and independent audits. — §9 Scope and Boundaries
+  </div>
+
+  <div class="results-actions">
+    <button class="btn btn-primary"   onclick="window.print()">Print / Save as PDF</button>
+    <button class="btn btn-secondary" onclick="resetTool()">Start over</button>
+  </div>`;
+
+  return html;
+}
+
+function bar(label, pct, color) {
+  const ok = pct >= 70;
+  return `<div class="bar-row">
+    <div class="bar-lbl">${label}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+    <div class="bar-pct">${pct}%</div>
+    <div class="bar-check" style="color:${ok?'#16a34a':'#9ca3af'}">${ok?'✓ Achieved':''}</div>
+  </div>`;
+}
+
+function roleLabel(r) {
+  return {producer:'Model Producer', consumer:'Model Consumer', both:'Producer & Consumer', operator:'Platform Operator'}[r] || (r||'—');
+}
+function stakesLabel(s) {
+  return {research:'Research & exploration', internal:'Internal tooling', production:'Customer-facing production', regulated:'High-stakes / regulated'}[s] || (s||'—');
+}
+
+function resetTool() {
+  if (!confirm('Start a new assessment? Your current answers will be cleared.')) return;
+  localStorage.removeItem(SAVE_KEY);
+  S = { screen:0, role:null, depth:'tech', stakes:null, regs:[], ans:{} };
+  document.getElementById('nav').style.display = 'flex';
+  render(); updateSteps();
+  window.scrollTo({ top:0 });
+}
+
+// ── Init ──────────────────────────────────────────────────────
+const sv = loadSave();
+if (sv && (sv.screen > 0 || Object.keys(sv.ans||{}).length > 0)) {
+  document.getElementById('restore-banner').style.display = 'flex';
+}
+render();
+</script>
+</body>
+</html>
